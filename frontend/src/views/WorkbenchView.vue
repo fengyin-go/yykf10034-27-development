@@ -91,6 +91,14 @@
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
     </footer>
 
+    <!-- 值裁空岗候补核对与接管：裁判管理页提供服务，赛程编排页可跳转核对 -->
+    <RefereeDispatchPanel v-if="meta.key === 'referee'" />
+    <p v-else-if="meta.key === 'schedule'" class="dispatch-hint" data-testid="dispatch-hint">
+      值裁空岗与候补接管在
+      <RouterLink to="/referee" data-testid="dispatch-link">裁判管理 · 值裁空岗候补核对</RouterLink>
+      中办理；确认赛程时只按实际已签认的接管结果核对空岗。
+    </p>
+
     <!-- 跨模块联动面板 -->
     <details v-if="crossLinks.length > 0" class="cross-panel" data-testid="cross-panel" open>
       <summary>跨模块联动状态（{{ crossLinks.length }} 条关联）</summary>
@@ -140,6 +148,7 @@ import {
   executeDataFlow,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import RefereeDispatchPanel from '@/views/RefereeDispatchPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

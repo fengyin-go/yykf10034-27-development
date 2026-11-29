@@ -57,7 +57,7 @@ npm run dev
 | 排名统计 | `ranking` | 排名单 | 关联赛事、队伍名称、总积分 |
 | 争议申诉 | `protest` | 申诉单 | 申诉队伍、关联赛程、申诉理由 |
 | 场地管理 | `venue` | 场地 | 场地名称、场地类型、容纳人数 |
-| 裁判管理 | `referee` | 裁判 | 裁判姓名、裁判级别、擅长项目 |
+| 裁判管理 | `referee` | 裁判 | 裁判姓名、裁判级别、擅长项目、可值裁日期 |
 | 器材管理 | `equipment` | 器材 | 器材名称、规格型号、持用数量 |
 | 志愿者管理 | `volunteer` | 志愿者 | 姓名、性别、联系电话 |
 | 媒体管理 | `media` | 媒体申请 | 媒体名称、采访类型、申请日期 |
@@ -70,6 +70,32 @@ npm run dev
 | 赞助商管理 | `sponsor` | 赞助单 | 赞助商名称、赞助金额、赞助形式 |
 | 队伍报到 | `team_checkin` | 报到单 | 队伍名称、报到日期、报到人员 |
 | 证书制作 | `certificate` | 证书单 | 获奖队伍、证书类型、颁发日期 |
+
+## 值裁空岗候补核对与接管
+
+比赛出现值裁空岗（例如第 12 场篮球比赛缺主裁）时，裁判管理页提供
+**值裁空岗候补核对**，从比赛反向检索空岗，按项目资格和可值裁日期筛选候补，
+由赛程经理选人并发起值裁接管单。
+
+- 资格只用于**授权赛事 + 授权比赛项目**，且必须同区域；跨区域发起接管会被拦下。
+- 发起接管只是把单交给裁判，**裁判签认「已接班」后空岗才算补齐**；签认前赛程保留值裁空岗，
+  候补报名本身不能通过「确认赛程」。
+- 接管单固化**选用时的裁判级别和有效范围**，事后复查按当时快照显示。
+- 裁判未签认时撤销其值裁授权，撤销产生的**失效通知会与在办接管冲突**：
+  接管单立即失效、不可再签认，赛程继续保留空岗并记录未办结原因。
+- 未能补位的场次仍可按原条件重新查询候补，并查到本次接管未办结的原因。
+
+相关接口（固定前缀，避免与 `/api/{module}` 动态路径冲突）：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/referee-dispatch/vacancies` | 从比赛反向列出值裁空岗 |
+| GET | `/api/referee-dispatch/vacancies/{schedule_id}/candidates` | 候补核对单，支持 `project` / `date` / `region` / `include_blocked` |
+| POST | `/api/referee-dispatch/takeovers` | 赛程经理发起接管（`schedule_id`、`referee_id`） |
+| POST | `/api/referee-dispatch/takeovers/{id}/sign` | 裁判签认接班 |
+| POST | `/api/referee-dispatch/takeovers/{id}/cancel` | 撤回接管，保留空岗 |
+| GET | `/api/referee-dispatch/authorizations` | 值裁授权列表 |
+| POST | `/api/referee-dispatch/authorizations/{id}/revoke` | 撤销授权并返回在办接管冲突 |
 
 ## 约定
 
